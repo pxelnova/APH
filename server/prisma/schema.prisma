@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  locale    String   @default("de")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  events    Event[]
+  reminders Reminder[]
+  notes     Note[]
+  patients  Patient[]
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  start       DateTime
+  end         DateTime?
+  location    String?
+  reminderMin Int?
+  user        User     @relation(fields: [userId], references: [id])
+  userId      String
+  patient     Patient? @relation(fields: [patientId], references: [id])
+  patientId   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Reminder {
+  id        String   @id @default(uuid())
+  title     String
+  description String?
+  due       DateTime
+  completed Boolean  @default(false)
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Note {
+  id        String   @id @default(uuid())
+  title     String
+  body      String?
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  patient   Patient? @relation(fields: [patientId], references: [id])
+  patientId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Patient {
+  id        String   @id @default(uuid())
+  name      String
+  room      String?
+  notes     String?
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  events    Event[]
+  contacts  Contact[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Contact {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String?
+  email     String?
+  relation  String?
+  patient   Patient  @relation(fields: [patientId], references: [id])
+  patientId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
